@@ -10,18 +10,35 @@ type Args = {
   validations: string[];
 };
 
-function parseArgs(argv: string[]): Args {
+export function parseArgs(argv: string[]): Args {
   const args: Args = { command: argv[0] ?? "", validations: [] };
   for (let index = 1; index < argv.length; index++) {
     const token = argv[index];
-    if (token === "--repo") {
-      args.repositoryPath = argv[++index]?.split(" ")[0];
-    } else if (token === "--base-ref") {
-      args.baseRef = argv[++index];
-    } else if (token === "--format") {
-      args.format = argv[++index] as Args["format"];
-    } else if (token === "--validate") {
-      args.validations.push(argv[++index]);
+    const [flag, rawValue] = token.split(/=(.*)/s);
+
+    if (flag === "--repo") {
+      args.repositoryPath = rawValue ?? argv[index + 1];
+      if (!rawValue) {
+        index += 1;
+      }
+    } else if (flag === "--base-ref") {
+      args.baseRef = rawValue ?? argv[index + 1];
+      if (!rawValue) {
+        index += 1;
+      }
+    } else if (flag === "--format") {
+      args.format = (rawValue ?? argv[index + 1]) as Args["format"];
+      if (!rawValue) {
+        index += 1;
+      }
+    } else if (flag === "--validate") {
+      const value = rawValue ?? argv[index + 1];
+      if (value) {
+        args.validations.push(value);
+      }
+      if (!rawValue) {
+        index += 1;
+      }
     }
   }
   return args;

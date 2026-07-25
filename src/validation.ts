@@ -2,10 +2,11 @@ import { exec } from "node:child_process";
 import type { ValidationResult } from "./types.js";
 
 export function runValidation(command: string, cwd: string): Promise<ValidationResult> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     exec(command, { cwd }, (error, stdout, stderr) => {
       if (error) {
-        reject(error);
+        const output = [stdout, stderr].filter(Boolean).join("\n").trim();
+        resolve({ command, status: "failed", output: output || error.message });
         return;
       }
       resolve({ command, status: "passed", output: stdout || stderr });
